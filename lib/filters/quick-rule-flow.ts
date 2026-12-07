@@ -44,7 +44,7 @@ import {
   type RetroPlan,
 } from './retroactive';
 import type { QuickRuleTarget } from './quick-rule-target';
-import { applyRuleToScope, planRuleForScope, trashedBy, type ApplyScope } from './rule-scope';
+import { applyRuleToScope, planAllFolderRules, planRuleForScope, trashedBy, type ApplyScope } from './rule-scope';
 
 /** Translators for the namespaces the flow speaks in. */
 export interface QuickRuleText {
@@ -256,6 +256,37 @@ export async function runRuleOnFolder(
   } catch (error) {
     toast.dismiss(progressId);
     toast.error(text.notifications('rule_apply_failed'), error instanceof Error ? error.message : undefined);
+  }
+}
+
+
+/** Run the enabled rules in their saved order, with one preflight Trash confirmation. */
+export async function runAllRulesOnFolder(
+  target: QuickRuleTarget, mailboxId: string, folderName: string, text: QuickRuleText,
+): Promise<void> {
+  const name = text.menu('rules.run_all');
+  const running = text.menu('rules.running', { name, folder: folderName });
+  let progressId = toast.progress(running, { progress: null });
+  try {
+    const { parsed } = await readAccountFilters(target.client, target.sieveAccountId);
+    if (parsed.isOpaque) {
+      toast.error(text.menu('rules.opaque_hint'));
+      return;
+    }
+    const plan = await planAllFolderRules(target, parsed.rules, mailboxId);
+    const trashed = trashedBy(plan, target.mailboxes);
+    if (trashed > 0) {
+      toast.dismiss(progressId);
+      if (!(await useQuickRuleStore.getState().askTrash(trashed))) return;
+      progressId = toast.progress(running, { progress: null });
+    }
+    if (await executePlan(target, plan)) {
+      toast.success(text.notifications('rule_applied', { count: plan.ids.length }), { message: name });
+    }
+  } catch (error) {
+    toast.error(text.notifications('rule_apply_failed'), error instanceof Error ? error.message : undefined);
+  } finally {
+    toast.dismiss(progressId);
   }
 }
 
