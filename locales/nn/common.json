@@ -4171,6 +4171,7 @@
       "loading": "Lastar inn reglar …",
       "load_failed": "Klarte ikkje laste inn reglane",
       "none": "Ingen reglar enno",
+      "run_all": "Køyr alle reglar",
       "new_mail_only": "Berre for nye meldingar",
       "cannot_run": "Berre reglar som flyttar, kopierer, merkjer som lesen, stjernemerkjer, merkjer med etikett eller forkastar, kan køyrast på eksisterande meldingar, og berre om dei ikkje sjekkar meldingsteksten, «Levert til» eller eit regulært uttrykk.",
       "running": "Køyrer «{name}» på {folder}…"
