@@ -113,6 +113,63 @@ export async function planRuleForScope(
   return matches ? planMatched(rule, matches.records, target.mailboxes) : nothing;
 }
 
+
+/** Plan the enabled, retroactively supported rules against the original folder.
+ * Match before writing, so moving a message cannot hide it from a later rule.
+ * Stop applies to matching messages even when the rule would make no change.
+ */
+export async function planAllFolderRules(
+  target: QuickRuleTarget,
+  rules: FilterRule[],
+  folderId: string,
+): Promise<RetroPlan> {
+  const stopped = new Set<string>();
+  const changed = new Set<string>();
+  const steps: RetroStep[] = [];
+  const state = new Map<string, Matched>();
+  const folder = target.mailboxes.find(m => m.id === folderId);
+  if (!folder) return { ids: [], steps: [] };
+  const serverId = (id: string) => {
+    const box = target.mailboxes.find(m => m.id === id);
+    return box?.originalId || id;
+  };
+  for (const rule of rules) {
+    if (!rule.enabled || !canApplyToExisting(rule, target.mailboxes)) continue;
+    const matches = await findRuleMatches(target, rule, {
+      folderId, includeJunk: includesJunk(rule), limit: APPLY_LIMIT,
+    });
+    if (!matches) continue;
+    if (!matches.complete) throw new Error('Incomplete rule matches');
+    const records = matches.records.filter(r => !stopped.has(String(r.id))
+      && (r.mailboxIds as Record<string, boolean> | undefined)?.[serverId(folderId)]);
+    for (const record of records) {
+      const id = String(record.id);
+      if (!state.has(id)) state.set(id, {
+        ...record, mailboxIds: { ...(record.mailboxIds as Record<string, boolean>) },
+        keywords: { ...(record.keywords as Record<string, boolean>) },
+      });
+    }
+    const plan = planMatched(rule, records.map(r => state.get(String(r.id))!), target.mailboxes);
+    for (const step of plan.steps) {
+      steps.push(step);
+      for (const id of step.ids) {
+        changed.add(id);
+        const record = state.get(id)!;
+        const keywords = record.keywords as Record<string, boolean>;
+        const boxes = record.mailboxIds as Record<string, boolean>;
+        if (step.kind === 'mark_read') keywords.$seen = true;
+        if (step.kind === 'keyword') keywords[step.keyword] = true;
+        if (step.kind === 'move') record.mailboxIds = { [serverId(step.mailboxId)]: true };
+        if (step.kind === 'copy') boxes[serverId(step.mailboxId)] = true;
+      }
+    }
+    if (rule.stopProcessing || rule.actions.some(a => a.type === 'stop')) {
+      for (const record of records) stopped.add(String(record.id));
+    }
+  }
+  return { ids: [...changed], steps };
+}
+
 /** How many messages the plan moves to Trash. */
 export function trashedBy(plan: RetroPlan, mailboxes: Mailbox[]): number {
   const trash = mailboxes.find((m) => m.role === 'trash');
