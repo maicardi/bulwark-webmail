@@ -4178,6 +4178,7 @@
       "loading": "Läser in regler…",
       "load_failed": "Det gick inte att läsa in reglerna",
       "none": "Inga regler ännu",
+      "run_all": "Kör alla regler",
       "new_mail_only": "Endast för nya meddelanden",
       "cannot_run": "Endast regler som flyttar, kopierar, markerar som lästa, stjärnmärker, etiketterar eller slänger kan köras på befintliga meddelanden, och bara om de inte kontrollerar brödtexten, Levererat till eller ett reguljärt uttryck.",
       "running": "Kör ”{name}” på {folder}…"
