@@ -4163,6 +4163,7 @@
       "loading": "Ielādē kārtulas…",
       "load_failed": "Neizdevās ielādēt kārtulas",
       "none": "Vēl nav kārtulu",
+      "run_all": "Izpildīt visus noteikumus",
       "new_mail_only": "Tikai jaunām ziņām",
       "cannot_run": "Esošajām vēstulēm var piemērot tikai noteikumus, kas pārvieto, kopē, atzīmē kā izlasītu, ar zvaigznīti vai tagu vai dzēš, un tikai tad, ja tie nepārbauda tekstu, lauku „Piegādāts uz“ vai regulāro izteiksmi.",
       "running": "Izpilda “{name}” mapē {folder}…"
