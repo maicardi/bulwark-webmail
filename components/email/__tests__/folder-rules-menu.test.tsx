@@ -162,6 +162,27 @@ describe('Rules entry of the folder menu', () => {
     });
   });
 
+
+  it('runs all enabled compatible rules in order and respects stop per message', async () => {
+    const account = setup([
+      rule('disabled', { enabled: false }),
+      rule('first', { actions: [{ type: 'star' }] }),
+      rule('second', { conditions: [{ field: 'all', comparator: 'any', value: '' }], actions: [{ type: 'move', mailboxId: 'news', value: 'News' }] }),
+    ]);
+    account.client.queryEmailFields.mockResolvedValue([
+      { id: 'e1', mailboxIds: { archive: true }, keywords: { $flagged: true }, from: [{ email: 'anna@acme.com' }] },
+      { id: 'e2', mailboxIds: { archive: true }, keywords: {}, from: [{ email: 'bob@acme.com' }] },
+    ]);
+    const batchMoveToMailbox = vi.fn(async () => true);
+    useEmailStore.setState({ batchMoveToMailbox });
+    renderMenu(mailboxes[1]);
+    openRules();
+    fireEvent.click(await screen.findByTestId('folder-rules:run-all'));
+    await vi.waitFor(() => expect(useToastStore.getState().toasts.at(-1)?.title).toBe('rule_applied'));
+    expect(batchMoveToMailbox).toHaveBeenCalledTimes(1);
+    expect(batchMoveToMailbox).toHaveBeenCalledWith(account.client, 'news', { emailIds: ['e2'], client: account.client, accountId: 'a' });
+  });
+
   it('says so when the account has no rules', async () => {
     setup([]);
     renderMenu(mailboxes[1]);
