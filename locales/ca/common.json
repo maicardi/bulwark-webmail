@@ -4163,6 +4163,7 @@
       "loading": "S'estan carregant les regles…",
       "load_failed": "No s'han pogut carregar les regles",
       "none": "Encara no hi ha regles",
+      "run_all": "Executa totes les regles",
       "new_mail_only": "Només per a missatges nous",
       "cannot_run": "Només les regles que mouen, copien, marquen com a llegit, destaquen, etiqueten o descarten es poden aplicar a missatges existents, i només si no comproven el cos, «Lliurat a» ni una expressió regular.",
       "running": "S'està executant «{name}» a {folder}…"
