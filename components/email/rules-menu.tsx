@@ -67,6 +67,7 @@ import {
   openRuleWithSenders,
   runPresetRule,
   runRuleOnFolder,
+  runAllRulesOnFolder,
   type QuickRuleText,
 } from "@/lib/filters/quick-rule-flow";
 import { readAccountFilters } from "@/lib/filters/account-filters";
@@ -966,6 +967,21 @@ function FolderRulesContent({
       {rules.state === "error" && note("rules.load_failed", "folder-rules:error")}
       {rules.state === "opaque" && note("rules.opaque_hint", "rules:opaque-hint")}
       {rules.state === "ready" && rules.rules.length === 0 && note("rules.none", "folder-rules:empty")}
+      {rules.state === "ready" && rules.rules.length > 0 && (
+        <>
+          <ContextMenuItem
+            icon={Play}
+            label={t("rules.run_all")}
+            disabled={!rules.rules.some(rule => rule.enabled && canApplyToExisting(rule, target.mailboxes))}
+            testId="folder-rules:run-all"
+            onClick={() => {
+              void runAllRulesOnFolder(target, mailbox.id, folderName, text);
+              onDone();
+            }}
+          />
+          <ContextMenuSeparator />
+        </>
+      )}
       {rules.state === "ready" && rules.rules.map((rule) => {
         const runs = canApplyToExisting(rule, target.mailboxes);
         return (
