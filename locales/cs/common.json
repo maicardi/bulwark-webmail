@@ -4163,6 +4163,7 @@
       "loading": "Načítání pravidel…",
       "load_failed": "Pravidla se nepodařilo načíst",
       "none": "Zatím žádná pravidla",
+      "run_all": "Spustit všechna pravidla",
       "new_mail_only": "Pouze pro nové zprávy",
       "cannot_run": "Na existující zprávy lze použít jen pravidla, která přesouvají, kopírují, označují jako přečtené, hvězdičkou nebo štítkem nebo zahazují, a jen pokud nekontrolují tělo zprávy, „Doručeno na“ ani regulární výraz.",
       "running": "Spouštění „{name}“ ve složce {folder}…"
